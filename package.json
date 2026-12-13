@@ -1,0 +1,33 @@
+{
+  "name": "depom",
+  "version": "1.0.0",
+  "description": "Supabase kullanan stok ve depo takibi (Electron masaüstü uygulaması)",
+  "main": "main.js",
+  "author": "Hatice Tekis",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0",
+    "vitest": "^5.0.0"
+  },
+  "build": {
+    "appId": "tr.edu.kapadokya.depom",
+    "productName": "Depom",
+    "files": [
+      "index.html",
+      "style.css",
+      "app.js",
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      ".env"
+    ],
+    "mac": { "target": "dmg" },
+    "win": { "target": "nsis" }
+  }
+}

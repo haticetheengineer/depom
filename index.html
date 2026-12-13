@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src https://*.supabase.co wss://*.supabase.co; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depom</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="duzen">
+
+    <!-- ================= Sol menü ================= -->
+    <nav class="menu" aria-label="Sayfalar">
+      <div class="marka">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        </span>
+        <div><strong>Depom</strong><small>Stok ve depo takibi</small></div>
+      </div>
+
+      <button type="button" data-sayfa="panel" class="menu-oge secili">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Panel
+      </button>
+      <button type="button" data-sayfa="urunler" class="menu-oge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Ürünler <span id="kritik-rozeti" class="menu-rozet" hidden>0</span>
+      </button>
+      <button type="button" data-sayfa="hareketler" class="menu-oge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+        Hareketler
+      </button>
+      <button type="button" data-sayfa="raporlar" class="menu-oge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        Raporlar
+      </button>
+
+      <div class="okuyucu-durum">
+        <span class="nabiz" aria-hidden="true"></span>
+        <div>
+          <strong>Barkod okuyucu hazır</strong>
+          <small>Bir yere tıklamadan okutabilirsin</small>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ================= İçerik ================= -->
+    <div class="icerik">
+      <header class="ust-bar">
+        <h1 id="sayfa-basligi">Panel</h1>
+        <div class="arama-kutusu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14" /></svg>
+          <input id="arama" type="search" placeholder="Barkod okut ya da ürün ara" autocomplete="off" aria-label="Barkod ya da ürün ara">
+          <ul id="arama-sonuclari" class="arama-sonuclari" hidden></ul>
+        </div>
+        <button id="yeni-urun" type="button" class="ana-dugme kucuk">+ Yeni ürün</button>
+      </header>
+
+      <p id="hata" class="hata" role="alert" hidden></p>
+
+      <!-- ---------- PANEL ---------- -->
+      <section id="sayfa-panel" class="sayfa">
+        <div class="istatistikler">
+          <article class="kart istatistik">
+            <span class="ist-simge i-mor" aria-hidden="true">▦</span>
+            <span class="etiket">Ürün çeşidi</span>
+            <strong id="p-cesit">0</strong>
+            <span id="p-cesit-not" class="alt-not"></span>
+          </article>
+          <article class="kart istatistik">
+            <span class="ist-simge i-mavi" aria-hidden="true">₺</span>
+            <span class="etiket">Stok değeri</span>
+            <strong id="p-deger">₺0</strong>
+            <span class="alt-not">Alış fiyatıyla</span>
+          </article>
+          <article class="kart istatistik">
+            <span class="ist-simge i-yesil" aria-hidden="true">↗</span>
+            <span class="etiket">Bugünkü satış</span>
+            <strong id="p-ciro">₺0</strong>
+            <span id="p-ciro-not" class="alt-not"></span>
+          </article>
+          <article class="kart istatistik">
+            <span class="ist-simge i-turuncu" aria-hidden="true">%</span>
+            <span class="etiket">Bugünkü kâr</span>
+            <strong id="p-kar">₺0</strong>
+            <span id="p-kar-not" class="alt-not"></span>
+          </article>
+        </div>
+
+        <div class="izgara-panel">
+          <article class="kart">
+            <div class="kart-baslik">
+              <h2>Son 14 gün satış</h2>
+              <div class="lejant"><span class="l-ciro">Ciro</span><span class="l-kar">Kâr</span></div>
+            </div>
+            <div id="p-grafik" class="grafik"></div>
+          </article>
+
+          <article class="kart kritik-kart">
+            <div class="kart-baslik">
+              <h2>Kritik stok</h2>
+              <span id="p-kritik-sayi" class="rozet kirmizi">0</span>
+            </div>
+            <div id="p-kritik" class="kritik-listesi"></div>
+          </article>
+
+          <article class="kart">
+            <div class="kart-baslik">
+              <h2>Bugün en çok satanlar</h2>
+            </div>
+            <div id="p-coksatan" class="cok-satanlar"></div>
+          </article>
+
+          <article class="kart">
+            <div class="kart-baslik">
+              <h2>Son hareketler</h2>
+              <button type="button" class="metin-dugme" data-git="hareketler">Tümü ›</button>
+            </div>
+            <div id="p-hareketler" class="hareket-ozet"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ---------- ÜRÜNLER ---------- -->
+      <section id="sayfa-urunler" class="sayfa" hidden>
+        <article class="kart">
+          <div class="arac-cubugu">
+            <div id="kategori-filtre" class="cipler"></div>
+            <div id="durum-filtre" class="segment kucuk-segment" role="radiogroup" aria-label="Stok durumu">
+              <button type="button" data-durum="hepsi" class="secili">Tümü</button>
+              <button type="button" data-durum="kritik">Kritik</button>
+              <button type="button" data-durum="tukendi">Tükendi</button>
+            </div>
+          </div>
+          <div class="tablo-sarici">
+            <table class="tablo">
+              <thead>
+                <tr>
+                  <th>Ürün</th>
+                  <th>Kategori</th>
+                  <th class="sag">Stok</th>
+                  <th class="sag">Kaç gün yeter</th>
+                  <th class="sag">Alış</th>
+                  <th class="sag">Satış</th>
+                  <th class="sag">Stok değeri</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="urun-tablosu"></tbody>
+            </table>
+            <p id="urun-bos" class="bos" hidden>Bu filtreye uyan ürün yok.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- ---------- HAREKETLER ---------- -->
+      <section id="sayfa-hareketler" class="sayfa" hidden>
+        <article class="kart">
+          <div class="arac-cubugu">
+            <div id="tur-filtre" class="segment kucuk-segment" role="radiogroup" aria-label="Hareket türü">
+              <button type="button" data-tur="hepsi" class="secili">Tümü</button>
+              <button type="button" data-tur="giris">Girişler</button>
+              <button type="button" data-tur="cikis">Çıkışlar</button>
+            </div>
+            <span id="hareket-ozet" class="alt-not"></span>
+            <button id="hareket-csv" type="button" class="ikincil-dugme">CSV indir</button>
+          </div>
+          <div class="tablo-sarici">
+            <table class="tablo">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Ürün</th>
+                  <th>Tür</th>
+                  <th class="sag">Miktar</th>
+                  <th class="sag">Birim fiyat</th>
+                  <th class="sag">Tutar</th>
+                  <th>Açıklama</th>
+                </tr>
+              </thead>
+              <tbody id="hareket-tablosu"></tbody>
+            </table>
+          </div>
+          <p class="alt-not dipnot">Hareketler silinemez. Yanlış girilen bir hareketi ters hareketle düzelt (ör. fazla çıkış yaptıysan aynı miktarda giriş yap).</p>
+        </article>
+      </section>
+
+      <!-- ---------- RAPORLAR ---------- -->
+      <section id="sayfa-raporlar" class="sayfa" hidden>
+        <div class="arac-cubugu rapor-ust">
+          <div id="donem-filtre" class="segment kucuk-segment" role="radiogroup" aria-label="Dönem">
+            <button type="button" data-gun="7">7 gün</button>
+            <button type="button" data-gun="14" class="secili">14 gün</button>
+            <button type="button" data-gun="30">30 gün</button>
+          </div>
+          <button id="stok-csv" type="button" class="ikincil-dugme">Stok raporu (CSV)</button>
+        </div>
+
+        <div class="istatistikler">
+          <article class="kart istatistik"><span class="etiket">Ciro</span><strong id="r-ciro">₺0</strong><span id="r-islem" class="alt-not"></span></article>
+          <article class="kart istatistik"><span class="etiket">Maliyet</span><strong id="r-maliyet">₺0</strong><span class="alt-not">Satılanların alış fiyatı</span></article>
+          <article class="kart istatistik"><span class="etiket">Kâr</span><strong id="r-kar">₺0</strong><span id="r-marj" class="alt-not"></span></article>
+          <article class="kart istatistik"><span class="etiket">Günlük ortalama</span><strong id="r-ortalama">₺0</strong><span class="alt-not">Ciro</span></article>
+        </div>
+
+        <div class="izgara-rapor">
+          <article class="kart genis">
+            <div class="kart-baslik">
+              <h2>Günlük ciro ve kâr</h2>
+              <div class="lejant"><span class="l-ciro">Ciro</span><span class="l-kar">Kâr</span></div>
+            </div>
+            <div id="r-grafik" class="grafik"></div>
+          </article>
+          <article class="kart">
+            <div class="kart-baslik"><h2>En çok satanlar</h2></div>
+            <div id="r-coksatan" class="cok-satanlar"></div>
+          </article>
+          <article class="kart">
+            <div class="kart-baslik"><h2>Kategoriye göre stok değeri</h2></div>
+            <div id="r-kategori" class="cok-satanlar"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= Ürün formu ================= -->
+  <dialog id="urun-dialog" class="dialog">
+    <form id="urun-formu" method="dialog" novalidate>
+      <header class="dialog-ust">
+        <h2 id="urun-dialog-baslik">Yeni ürün</h2>
+        <button type="button" class="kapat" data-kapat aria-label="Kapat">×</button>
+      </header>
+      <div class="form-izgara">
+        <label class="tam">
+          <span class="alan-etiketi">Ürün adı</span>
+          <input id="u-ad" type="text" maxlength="60" autocomplete="off">
+        </label>
+        <label class="tam">
+          <span class="alan-etiketi">Barkod <small>(okut ya da yaz, boş bırakılabilir)</small></span>
+          <input id="u-barkod" type="text" inputmode="numeric" maxlength="13" autocomplete="off">
+        </label>
+        <label>
+          <span class="alan-etiketi">Kategori</span>
+          <select id="u-kategori"></select>
+        </label>
+        <label>
+          <span class="alan-etiketi">Birim</span>
+          <select id="u-birim"></select>
+        </label>
+        <label>
+          <span class="alan-etiketi">Alış fiyatı (₺)</span>
+          <input id="u-alis" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label>
+          <span class="alan-etiketi">Satış fiyatı (₺)</span>
+          <input id="u-satis" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label>
+          <span class="alan-etiketi">Kritik seviye</span>
+          <input id="u-kritik" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label id="u-acilis-alan">
+          <span class="alan-etiketi">Açılış stoğu</span>
+          <input id="u-acilis" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </label>
+        <p id="u-marj" class="marj-notu tam"></p>
+      </div>
+      <p id="urun-hata" class="form-hata" hidden></p>
+      <footer class="dialog-alt">
+        <button id="urun-sil" type="button" class="tehlike-dugme" hidden>Ürünü sil</button>
+        <button type="button" class="ikincil-dugme" data-kapat>Vazgeç</button>
+        <button type="submit" class="ana-dugme">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ================= Stok giriş / çıkış ================= -->
+  <dialog id="hareket-dialog" class="dialog">
+    <form id="hareket-formu" method="dialog" novalidate>
+      <header class="dialog-ust">
+        <div>
+          <h2 id="h-urun-ad">Ürün</h2>
+          <span id="h-urun-alt" class="alt-not"></span>
+        </div>
+        <button type="button" class="kapat" data-kapat aria-label="Kapat">×</button>
+      </header>
+
+      <div id="h-tur" class="segment buyuk-segment" role="radiogroup" aria-label="Hareket türü">
+        <button type="button" data-tur="cikis" class="secili">Çıkış / Satış</button>
+        <button type="button" data-tur="giris">Giriş</button>
+      </div>
+
+      <div class="miktar-alani">
+        <button type="button" id="h-azalt" class="adim" aria-label="Azalt">−</button>
+        <input id="h-miktar" type="text" inputmode="decimal" value="1" autocomplete="off" aria-label="Miktar">
+        <span id="h-birim" class="birim">adet</span>
+        <button type="button" id="h-artir" class="adim" aria-label="Artır">+</button>
+      </div>
+
+      <div class="form-izgara">
+        <label>
+          <span class="alan-etiketi">Birim fiyat (₺)</span>
+          <input id="h-fiyat" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label>
+          <span class="alan-etiketi">Açıklama</span>
+          <input id="h-aciklama" type="text" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı">
+        </label>
+      </div>
+
+      <div class="hareket-onizleme">
+        <div><span class="etiket">Tutar</span><strong id="h-tutar">₺0</strong></div>
+        <div><span class="etiket">Stok</span><strong id="h-stok">0 → 0</strong></div>
+      </div>
+      <p id="hareket-hata" class="form-hata" hidden></p>
+      <footer class="dialog-alt">
+        <button type="button" class="ikincil-dugme" data-kapat>Vazgeç</button>
+        <button id="h-kaydet" type="submit" class="ana-dugme">Satışı kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="bildirim" class="bildirim" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

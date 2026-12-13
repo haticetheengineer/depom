@@ -1,0 +1,12 @@
+# Bağımlılıklar (npm install ile geri gelir)
+node_modules/
+
+# Paketleme çıktısı
+dist/
+
+# Gizli ayarlar: ASLA GitHub'a gitmez
+.env
+
+# İşletim sistemi çöpleri
+.DS_Store
+Thumbs.db
