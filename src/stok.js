@@ -357,3 +357,11 @@ export function okuyucuTusu(durum, tus, zaman) {
   }
   return { durum: { kod: '', son: 0 }, okunan: null };
 }
+/**
+ * Kâr marjı (yüzde): satış fiyatının ne kadarı kâr? 165 TL'ye satılan, 115 TL'ye alınan ürün → 30
+ */
+export function karMarji(urun) {
+  const satis = Number(urun.satis_fiyati);
+  if (satis === 0) return 0;
+  return Math.round(((satis - Number(urun.alis_fiyati)) / satis) * 100);
+}

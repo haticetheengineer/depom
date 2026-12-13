@@ -24,6 +24,7 @@ import {
   urunAra,
   csvOlustur,
   okuyucuTusu,
+  karMarji,
 } from './src/stok.js';
 
 const KATEGORI_SIMGE = {
@@ -311,6 +312,7 @@ function urunleriCiz() {
       td(gun, `sag ${u.kacGunYeter !== null && u.kacGunYeter <= 7 && u.durum !== 'tukendi' ? 'uyari-yazi' : ''}`),
       td(paraBicimle(Number(u.alis_fiyati)), 'sag soluk'),
       td(paraBicimle(Number(u.satis_fiyati)), 'sag'),
+      td(`%${karMarji(u)}`, 'sag soluk'),
       td(paraBicimle(u.stokDegeri), 'sag'),
       td(eylemler, 'sag'),
     );
