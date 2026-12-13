@@ -18,6 +18,7 @@
   "build": {
     "appId": "tr.edu.kapadokya.depom",
     "productName": "Depom",
+    "icon": "build/icon.png",
     "files": [
       "index.html",
       "style.css",
